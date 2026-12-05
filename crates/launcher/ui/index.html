@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DS2 Mod Loader</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div>
+        <p class="kicker" data-i18n="kicker"></p>
+        <h1>DS2 <span>Mod Loader</span></h1>
+      </div>
+    </div>
+    <div class="top-right">
+      <div id="status" class="status" role="status" hidden>
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-text"></span>
+      </div>
+      <label class="language">
+        <span class="language-icon" aria-hidden="true">◈</span>
+        <select id="language" data-i18n-label="language"></select>
+      </label>
+    </div>
+  </header>
+
+  <section id="setup" class="setup panel" hidden>
+    <p class="kicker" data-i18n="setupKicker"></p>
+    <h2 data-i18n="setupTitle"></h2>
+    <p id="setup-searching" class="searching"><span class="spinner" aria-hidden="true"></span><span data-i18n="setupSearching"></span></p>
+    <p id="setup-not-found" class="muted" data-i18n="setupNotFound" hidden></p>
+    <p class="muted" data-i18n="setupHelp"></p>
+    <button id="pick-game" class="btn primary" data-i18n="setupPick"></button>
+  </section>
+
+  <main id="main" hidden>
+    <div class="location">
+      <span class="label" data-i18n="gameLabel"></span>
+      <code id="game-dir" class="path"></code>
+      <button id="change-game" class="btn ghost small" data-i18n="change"></button>
+    </div>
+
+    <section class="profiles" data-i18n-label="profileLabel">
+      <span class="label" data-i18n="profileLabel"></span>
+      <div id="profile-list" class="profile-list"></div>
+      <form id="profile-form" class="profile-form" hidden>
+        <input id="profile-name" maxlength="40" autocomplete="off" data-i18n-label="profileName">
+        <button type="submit" class="btn small" data-i18n="ok"></button>
+        <button type="button" id="profile-cancel" class="btn ghost small" data-i18n="cancel"></button>
+      </form>
+      <div id="profile-actions" class="profile-actions">
+        <button id="profile-new" class="btn ghost small" data-i18n="profileNew"></button>
+        <button id="profile-copy" class="btn ghost small" data-i18n="profileCopy"></button>
+        <button id="profile-rename" class="btn ghost small" data-i18n="profileRename"></button>
+        <button id="profile-delete" class="btn ghost small danger" data-i18n="profileDelete"></button>
+      </div>
+    </section>
+
+    <section class="panel mods-panel" aria-labelledby="mods-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="mods-title" data-i18n="modsTitle"></h2>
+          <p id="mods-summary" class="muted"></p>
+        </div>
+        <button id="add-mods" class="btn" data-i18n="addMods"></button>
+      </div>
+
+      <ol id="mods" class="mods"></ol>
+
+      <div id="empty" class="empty" hidden>
+        <p class="empty-title" data-i18n="emptyTitle"></p>
+        <p class="muted" data-i18n="emptyHelp"></p>
+      </div>
+
+      <div id="drop" class="drop" hidden>
+        <p data-i18n="drop"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer" class="bottom" hidden>
+    <div class="footer-info">
+      <button id="toggle-dll" class="btn ghost small"></button>
+      <p id="footer-hint" class="muted small-text"></p>
+    </div>
+    <button id="launch" class="launch">
+      <span class="launch-label" data-i18n="launch"></span>
+    </button>
+  </footer>
+
+  <div id="toast" class="toast" role="alert" hidden></div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

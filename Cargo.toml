@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = ["crates/dsmod-core", "crates/d3d9-proxy", "crates/launcher"]
+
+[workspace.package]
+edition = "2021"
+version = "1.0.0"
+
+[profile.release]
+panic = "abort"
+lto = true

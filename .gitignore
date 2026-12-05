@@ -1,0 +1,5 @@
+/target/
+/dist/
+/crates/launcher/gen/
+/.claude/
+*.log

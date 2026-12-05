@@ -1,0 +1,19 @@
+[package]
+name = "d3d9-proxy"
+edition.workspace = true
+version.workspace = true
+
+[lib]
+# Le fichier produit doit s'appeler d3d9.dll pour être chargé par le jeu à la place de celui de Windows.
+name = "d3d9"
+crate-type = ["cdylib"]
+
+[dependencies]
+crc32fast = "1.5"
+dsmod-core = { path = "../dsmod-core" }
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_SystemInformation",
+] }
