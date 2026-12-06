@@ -40,19 +40,40 @@ fn own_dir() -> PathBuf {
     }
 }
 
-/// La vraie d3d9.dll du système (SysWOW64 pour un jeu 32 bits), chargée au premier besoin.
+/// La d3d9.dll à qui tout transmettre, chargée au premier besoin : l'autre d3d9.dll
+/// mise de côté par le launcher (ReShade, ENB…) si elle existe, sinon celle du système
+/// (SysWOW64 pour un jeu 32 bits).
 fn real_d3d9() -> usize {
     static MODULE: OnceLock<usize> = OnceLock::new();
     *MODULE.get_or_init(|| unsafe {
+        // La DLL du système d'abord : ReShade renommé ne fait que s'accrocher à celle-ci
+        // quand il démarre, et plante si elle n'est pas encore chargée.
         let mut buf = [0u16; 512];
         let len = GetSystemDirectoryW(buf.as_mut_ptr(), buf.len() as u32) as usize;
         let path = format!("{}\\d3d9.dll", String::from_utf16_lossy(&buf[..len]));
-        let module = LoadLibraryW(wide(&path).as_ptr()) as usize;
-        if module == 0 {
+        let system = LoadLibraryW(wide(&path).as_ptr()) as usize;
+        if system == 0 {
             log::write(&format!("ERREUR : impossible de charger {path}"));
         }
-        module
+        chained_d3d9().unwrap_or(system)
     })
+}
+
+unsafe fn chained_d3d9() -> Option<usize> {
+    let path = own_dir().join(config::CHAIN_DLL_NAME);
+    let bytes = std::fs::read(&path).ok()?;
+    // Une copie de cette DLL se chargerait elle-même en boucle.
+    if bytes.windows(config::CONFIG_FILE_NAME.len()).any(|w| w == config::CONFIG_FILE_NAME.as_bytes()) {
+        log::write(&format!("{} ignorée : c'est une copie de la DLL des mods", path.display()));
+        return None;
+    }
+    let module = LoadLibraryW(wide(&path.to_string_lossy()).as_ptr()) as usize;
+    if module == 0 {
+        log::write(&format!("ERREUR : impossible de charger {}, d3d9.dll de Windows utilisée", path.display()));
+        return None;
+    }
+    log::write(&format!("Chaînage : {} chargée après les mods", path.display()));
+    Some(module)
 }
 
 fn real_proc(name: &CStr) -> Option<unsafe extern "system" fn() -> isize> {

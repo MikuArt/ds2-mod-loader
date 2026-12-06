@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use dsmod_core::config::{Config, ModEntry};
+use dsmod_core::config::{Config, ModEntry, CHAIN_DLL_NAME};
 
 use crate::error::{AppError, AppResult};
 
@@ -25,7 +25,8 @@ pub enum DllStatus {
     Missing,
     Installed,
     Outdated,
-    /// Une d3d9.dll qui n'est pas la nôtre : on n'y touche pas.
+    /// Une d3d9.dll qui n'est pas la nôtre (ReShade, ENB…) : l'activation des mods
+    /// la renomme en `CHAIN_DLL_NAME` pour qu'elle tourne après eux.
     Foreign,
 }
 
@@ -42,22 +43,42 @@ pub fn dll_status(dir: &Path) -> DllStatus {
     }
 }
 
-pub fn install_dll(dir: &Path) -> AppResult<()> {
-    match dll_status(dir) {
-        DllStatus::Installed => Ok(()),
-        DllStatus::Foreign => Err(AppError::ForeignDll),
-        DllStatus::Missing | DllStatus::Outdated => std::fs::write(dir.join(DLL_NAME), PROXY_DLL)
-            .map_err(|e| AppError::DllInstall { detail: e.to_string() }),
-    }
+/// Vrai si une autre d3d9.dll est chargée après les mods.
+pub fn is_chained(dir: &Path) -> bool {
+    dir.join(CHAIN_DLL_NAME).is_file()
 }
 
-pub fn uninstall_dll(dir: &Path) -> AppResult<()> {
+/// Installe la DLL des mods. Une autre d3d9.dll déjà présente est renommée en
+/// `CHAIN_DLL_NAME` : la nôtre la charge, et `uninstall_dll` la remet en place.
+/// Une ancienne `CHAIN_DLL_NAME` (version précédente de ReShade…) est gardée en `.bak`.
+pub fn install_dll(dir: &Path) -> AppResult<()> {
+    let install_error = |e: std::io::Error| AppError::DllInstall { detail: e.to_string() };
     match dll_status(dir) {
-        DllStatus::Missing => Ok(()),
-        DllStatus::Foreign => Err(AppError::NotOurDll),
-        DllStatus::Installed | DllStatus::Outdated => std::fs::remove_file(dir.join(DLL_NAME))
-            .map_err(|e| AppError::DllRemove { detail: e.to_string() }),
+        DllStatus::Installed => return Ok(()),
+        DllStatus::Missing | DllStatus::Outdated => {}
+        DllStatus::Foreign => {
+            let chain = dir.join(CHAIN_DLL_NAME);
+            if chain.exists() {
+                std::fs::rename(&chain, dir.join(format!("{CHAIN_DLL_NAME}.bak"))).map_err(install_error)?;
+            }
+            std::fs::rename(dir.join(DLL_NAME), &chain).map_err(install_error)?;
+        }
     }
+    std::fs::write(dir.join(DLL_NAME), PROXY_DLL).map_err(install_error)
+}
+
+/// Retire la DLL des mods et remet en place l'autre d3d9.dll qu'elle chargeait.
+pub fn uninstall_dll(dir: &Path) -> AppResult<()> {
+    let remove_error = |e: std::io::Error| AppError::DllRemove { detail: e.to_string() };
+    match dll_status(dir) {
+        DllStatus::Foreign => return Err(AppError::NotOurDll),
+        DllStatus::Missing => {}
+        DllStatus::Installed | DllStatus::Outdated => std::fs::remove_file(dir.join(DLL_NAME)).map_err(remove_error)?,
+    }
+    if is_chained(dir) {
+        std::fs::rename(dir.join(CHAIN_DLL_NAME), dir.join(DLL_NAME)).map_err(remove_error)?;
+    }
+    Ok(())
 }
 
 /// Ajoute des `.tpf` à la fin de la liste. Ceux qui sont hors du dossier du jeu
@@ -189,18 +210,35 @@ mod tests {
     }
 
     #[test]
-    fn refuses_foreign_dll() {
+    fn foreign_dll_is_chained_then_restored() {
         let game = std::env::temp_dir().join(format!("dsmod-dll-{}", std::process::id()));
         std::fs::create_dir_all(&game).unwrap();
+        let read = |name: &str| std::fs::read(game.join(name)).ok();
+
         assert_eq!(dll_status(&game), DllStatus::Missing);
         install_dll(&game).unwrap();
         assert_eq!(dll_status(&game), DllStatus::Installed);
         uninstall_dll(&game).unwrap();
+        assert_eq!(dll_status(&game), DllStatus::Missing);
+
+        // ReShade installé : activer les mods le renomme, désactiver le remet.
         std::fs::write(game.join(DLL_NAME), b"ReShade").unwrap();
         assert_eq!(dll_status(&game), DllStatus::Foreign);
-        assert!(install_dll(&game).is_err());
         assert!(uninstall_dll(&game).is_err());
-        assert_eq!(std::fs::read(game.join(DLL_NAME)).unwrap(), b"ReShade");
+        install_dll(&game).unwrap();
+        assert_eq!(dll_status(&game), DllStatus::Installed);
+        assert_eq!(read(CHAIN_DLL_NAME).as_deref(), Some(&b"ReShade"[..]));
+        uninstall_dll(&game).unwrap();
+        assert_eq!(read(DLL_NAME).as_deref(), Some(&b"ReShade"[..]));
+        assert!(!is_chained(&game));
+
+        // ReShade mis à jour par-dessus la DLL des mods : la nouvelle version prend la place.
+        install_dll(&game).unwrap();
+        std::fs::write(game.join(DLL_NAME), b"ReShade 2").unwrap();
+        install_dll(&game).unwrap();
+        assert_eq!(read(CHAIN_DLL_NAME).as_deref(), Some(&b"ReShade 2"[..]));
+        assert_eq!(read(&format!("{CHAIN_DLL_NAME}.bak")).as_deref(), Some(&b"ReShade"[..]));
+
         std::fs::remove_dir_all(&game).unwrap();
     }
 }

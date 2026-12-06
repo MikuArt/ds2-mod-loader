@@ -46,6 +46,8 @@ impl AppState {
 struct View {
     game_dir: Option<String>,
     dll: Option<DllStatus>,
+    /// Une autre d3d9.dll (ReShade…) est chargée après les mods.
+    chained: bool,
     profiles: Vec<String>,
     active_profile: usize,
     /// Mods du profil actif.
@@ -90,6 +92,7 @@ fn view(state: &AppState, warnings: Vec<AppError>) -> AppResult<View> {
         .collect();
     Ok(View {
         dll: Some(game::dll_status(&dir)),
+        chained: game::is_chained(&dir),
         game_dir: Some(dir.to_string_lossy().into_owned()),
         profiles: config.profiles().iter().map(|p| p.name.clone()).collect(),
         active_profile: config.active_index(),

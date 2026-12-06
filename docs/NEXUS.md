@@ -9,7 +9,7 @@ Upload `dist\DS2ModLoader-<version>.zip`, built with `.\scripts\package.ps1`.
 |---|---|
 | Mod name | DS2 Mod Loader - TexMod Replacement |
 | Category | Utilities |
-| Version | Same as `crates/launcher/tauri.conf.json` (e.g. 1.0.0) |
+| Version | Same as `crates/launcher/tauri.conf.json` (e.g. 1.1.0) |
 | Language | English (the app itself has 7 languages) |
 | Requirements | None. Windows 10/11 (WebView2 is built in) |
 | Images | `docs/screenshot-en.png` as the main image, `docs/screenshot-fr.png` as a second one |
@@ -45,7 +45,7 @@ Add your [b].tpf[/b] texture packs once, then play the way you always do: [b]Ste
 [*][b]Finds the game by itself[/b]: Steam libraries, EA app / Origin, then a quick drive scan.
 [*][b]Drag and drop[/b] .tpf files onto the window.
 [*][b]7 languages[/b]: English, French, Spanish, German, Italian, Portuguese, Russian.
-[*][b]Safe[/b]: never overwrites a d3d9.dll it did not install (ReShade, ENB...).
+[*][b]Works with ReShade[/b]: an existing d3d9.dll (ReShade, ENB...) is kept and loaded after the mods, so you get both.
 [/list]
 
 [size=4][b]Installation[/b][/size]
@@ -64,7 +64,7 @@ Click [b]Disable mods[/b] in the app, then delete [i]dsmod.json[/i], [i]dsmod.lo
 [*]Dead Space 2 PC: Steam, EA app and Origin versions.
 [*]Windows 10 and 11.
 [*]Works with texture packs made for TexMod (.tpf) and plain .zip packs with a texmod.def.
-[*]Not compatible yet with another d3d9.dll (ReShade, ENB, some FPS limiters): the app tells you if one is in the way.
+[*]ReShade: install it as usual (Direct3D 9), then click [b]Enable mods[/b] or [b]Launch[/b] in the app. ReShade is renamed d3d9_chain.dll and runs after the mods. Disabling the mods puts it back.
 [/list]
 
 [size=4][b]Troubleshooting[/b][/size]
@@ -77,8 +77,13 @@ Open source (MIT), written in Rust: [url=https://github.com/MikuArt/ds2-mod-load
 TexMod by RS and uMod, which defined the .tpf format. Dead Space is a trademark of Electronic Arts; this project is not affiliated with or endorsed by EA.
 ```
 
-## Changelog entry for 1.0.0
+## Changelog
 
 ```
+1.1.0
+- ReShade compatibility: an existing d3d9.dll (ReShade, ENB...) is kept, renamed d3d9_chain.dll and loaded after the mods. Disabling the mods puts it back.
+- Works with older ReShade versions (tested with 3.4.1).
+
+1.0.0
 First release: .tpf loading through a d3d9.dll proxy, profiles, load order, automatic game detection, 7 languages.
 ```

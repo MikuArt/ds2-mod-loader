@@ -22,7 +22,8 @@ depuis l'intérieur du jeu :
 - **Désactiver sans rien désinstaller.** Pack par pack, ou tout d'un coup.
 - **Trouve le jeu tout seul.** Bibliothèques Steam, application EA / Origin, puis recherche rapide sur tes disques.
 - **7 langues.** Français, anglais, espagnol, allemand, italien, portugais, russe ; suit la langue de Windows.
-- **Sans risque pour tes autres outils.** Ne remplace jamais une `d3d9.dll` qu'il n'a pas installée (ReShade, ENB…).
+- **Compatible ReShade.** Si une autre `d3d9.dll` est déjà là (ReShade, ENB…), elle est gardée et chargée
+  après les mods : tu as les deux. Désactiver les mods la remet exactement comme avant.
 
 ## Prérequis
 
@@ -43,7 +44,8 @@ tes téléchargements. Retirer un pack de tous les profils supprime cette copie.
 
 ### Désactiver ou désinstaller
 
-- **Désactiver les mods** retire `d3d9.dll` du dossier du jeu : le jeu démarre sans mods.
+- **Désactiver les mods** retire la `d3d9.dll` des mods du dossier du jeu (et remet ReShade à sa place si
+  tu l'utilises) : le jeu démarre sans mods.
   **Activer les mods** ou **Lancer** la remet.
 - Pour tout désinstaller : clique sur **Désactiver les mods**, supprime `dsmod.json`, `dsmod.log` et le
   dossier `dsmods` du dossier du jeu, puis supprime l'app.
@@ -52,7 +54,8 @@ tes téléchargements. Retirer un pack de tous les profils supprime cette copie.
 
 | Problème | Solution |
 |---|---|
-| « Autre d3d9.dll détectée » | Un autre outil (ReShade, ENB, limiteur d'IPS…) utilise `d3d9.dll`. Déplace-le hors du dossier du jeu pour utiliser les mods. Les deux ensemble ne sont pas encore pris en charge. |
+| « Autre d3d9.dll détectée » | Un autre outil (ReShade, ENB…) utilise `d3d9.dll`. Clique sur **Activer les mods** ou **Lancer** : il est renommé `d3d9_chain.dll` et chargé après les mods. |
+| ReShade a été mis à jour et les mods ne marchent plus | L'installeur de ReShade a remplacé `d3d9.dll`. Clique à nouveau sur **Activer les mods** : le nouveau ReShade est chaîné, l'ancien est gardé en `d3d9_chain.dll.bak`. |
 | Une texture n'est pas remplacée | Ouvre `dsmod.log` dans le dossier du jeu : il liste chaque pack chargé et son nombre de textures. Un pack fait pour un autre jeu ou une autre version ne correspondra pas. |
 | « Mise à jour de la DLL disponible » | L'app contient une `d3d9.dll` plus récente. Clique sur **Lancer** ou **Activer les mods**. |
 | Un pack est « Illisible » | Le fichier est abîmé ou n'est pas un pack TexMod. Survole le libellé pour le détail. |

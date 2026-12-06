@@ -4,7 +4,7 @@ members = ["crates/dsmod-core", "crates/d3d9-proxy", "crates/launcher"]
 
 [workspace.package]
 edition = "2021"
-version = "1.0.0"
+version = "1.1.0"
 
 [profile.release]
 panic = "abort"

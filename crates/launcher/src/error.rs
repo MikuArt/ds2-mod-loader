@@ -11,7 +11,6 @@ pub enum AppError {
     NotGameDir { path: String },
     ConfigUnreadable { detail: String },
     Io { detail: String },
-    ForeignDll,
     NotOurDll,
     DllInstall { detail: String },
     DllRemove { detail: String },

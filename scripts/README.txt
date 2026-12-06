@@ -10,6 +10,7 @@ ENGLISH
 
 To play without mods, click "Disable mods". To uninstall: click "Disable mods",
 then delete dsmod.json, dsmod.log and the dsmods folder from the game folder.
+Using ReShade? Install it first, then click "Enable mods": it keeps working.
 Problems? Read dsmod.log in the game folder.
 
 FRANÇAIS
@@ -21,6 +22,7 @@ FRANÇAIS
 
 Pour jouer sans mods : "Désactiver les mods". Pour désinstaller : "Désactiver les
 mods", puis supprime dsmod.json, dsmod.log et le dossier dsmods du dossier du jeu.
+Tu utilises ReShade ? Installe-le d'abord, puis clique sur "Activer les mods" : il continue de marcher.
 Un problème ? Lis dsmod.log dans le dossier du jeu.
 
 Requires Windows 10/11. Dead Space is a trademark of Electronic Arts; this project

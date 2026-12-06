@@ -22,7 +22,8 @@ from inside the game itself:
 - **Finds the game by itself.** Steam libraries, EA app / Origin, then a quick scan of your drives.
 - **7 languages.** English, French, Spanish, German, Italian, Portuguese, Russian; follows your
   Windows language by default.
-- **Safe with other tools.** It never overwrites a `d3d9.dll` it did not install (ReShade, ENB…).
+- **Works with ReShade.** If another `d3d9.dll` is already there (ReShade, ENB…), it is kept and loaded
+  after the mods, so you get both. Disabling the mods puts it back exactly as it was.
 
 ## Requirements
 
@@ -48,8 +49,8 @@ Use **+ New** for an empty list, **Duplicate** to start from the current one, **
 
 ### Disable or uninstall
 
-- **Disable mods** removes `d3d9.dll` from the game folder: the game starts clean. **Enable mods**
-  or **Launch** puts it back.
+- **Disable mods** removes the mods' `d3d9.dll` from the game folder (and puts ReShade back in its
+  place if you use it): the game starts without mods. **Enable mods** or **Launch** puts it back.
 - To uninstall completely: click **Disable mods**, then delete `dsmod.json`, `dsmod.log` and the
   `dsmods` folder from the game folder, and delete the app.
 
@@ -57,7 +58,8 @@ Use **+ New** for an empty list, **Duplicate** to start from the current one, **
 
 | Problem | What to do |
 |---|---|
-| "Another d3d9.dll detected" | Another tool (ReShade, ENB, a FPS limiter…) uses `d3d9.dll`. Move it out of the game folder to use the mods. Chaining both is not supported yet. |
+| "Another d3d9.dll detected" | Another tool (ReShade, ENB…) uses `d3d9.dll`. Click **Enable mods** or **Launch**: it is renamed `d3d9_chain.dll` and loaded after the mods. |
+| ReShade was updated and the mods stopped working | The ReShade installer replaced `d3d9.dll`. Click **Enable mods** again: the new ReShade is chained and the old one is kept as `d3d9_chain.dll.bak`. |
 | A texture is not replaced | Open `dsmod.log` in the game folder: it lists every pack loaded and how many textures it contains. Packs made for another game or another version will not match. |
 | "DLL update available" | The app contains a newer `d3d9.dll`. Click **Launch** or **Enable mods** to install it. |
 | A pack shows "Unreadable" | The file is damaged or is not a TexMod pack. Hover the label for details. |
@@ -67,8 +69,9 @@ Use **+ New** for an empty list, **Duplicate** to start from the current one, **
 TexMod identifies each texture by a CRC32 of its pixels. DS2 Mod Loader does the same thing in a
 `d3d9.dll` proxy:
 
-1. The game loads `d3d9.dll` from its own folder. The proxy loads the real one from `System32` and
-   forwards everything to it.
+1. The game loads `d3d9.dll` from its own folder. The proxy loads the next one in the chain and
+   forwards everything to it: `d3d9_chain.dll` if present (ReShade, ENB… renamed by the app), otherwise
+   the real one from Windows.
 2. When the game creates its Direct3D device, the proxy hooks `SetTexture`.
 3. The first time a texture is used, its top mip level is hashed exactly like TexMod does. If an
    enabled pack has a replacement for that hash, the replacement is created with D3DX and used instead.

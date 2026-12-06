@@ -478,7 +478,7 @@ dependencies = [
 
 [[package]]
 name = "d3d9-proxy"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "crc32fast",
  "dsmod-core",
@@ -664,7 +664,7 @@ dependencies = [
 
 [[package]]
 name = "dsmod-core"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "crc32fast",
  "miniz_oxide 0.8.9",
@@ -674,7 +674,7 @@ dependencies = [
 
 [[package]]
 name = "dsmod-launcher"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "dsmod-core",
  "serde",

@@ -14,7 +14,7 @@ const DLL_STATUS = {
   installed: { cls: "ok", key: "dllInstalled" },
   missing: { cls: "warn", key: "dllMissing" },
   outdated: { cls: "warn", key: "dllOutdated" },
-  foreign: { cls: "bad", key: "dllForeign" },
+  foreign: { cls: "warn", key: "dllForeign" },
 };
 
 const MOD_EXTENSIONS = [".tpf", ".zip"];
@@ -99,10 +99,12 @@ function render(next) {
   const toggle = $("toggle-dll");
   const installed = next.dll === "installed" || next.dll === "outdated";
   toggle.textContent = t(installed ? "disableMods" : "enableMods");
-  toggle.hidden = next.dll === "foreign";
-  $("footer-hint").textContent = t(
-    next.dll === "foreign" ? "hintForeign" : installed ? "hintInstalled" : "hintMissing",
-  );
+  const hint =
+    next.dll === "foreign" ? "hintForeign"
+    : !installed ? "hintMissing"
+    : next.chained ? "hintChained"
+    : "hintInstalled";
+  $("footer-hint").textContent = t(hint);
 
   renderProfiles();
   renderMods();

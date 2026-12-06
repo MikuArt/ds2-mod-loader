@@ -13,6 +13,9 @@ use crate::tpf;
 
 /// Nom du fichier de configuration, placé à côté de `d3d9.dll`.
 pub const CONFIG_FILE_NAME: &str = "dsmod.json";
+/// Autre `d3d9.dll` (ReShade, ENB…) renommée par le launcher : la DLL des mods la charge
+/// à la place de celle de Windows, ce qui fait tourner les deux.
+pub const CHAIN_DLL_NAME: &str = "d3d9_chain.dll";
 pub const DEFAULT_PROFILE_NAME: &str = "Default";
 pub const MAX_PROFILE_NAME_LEN: usize = 40;
 
